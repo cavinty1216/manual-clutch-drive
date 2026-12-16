@@ -448,7 +448,7 @@ body.desktop .kb-hints b{
   .telemetry{display:none;}
   .kb-hints{display:none !important;}
   .center-msg{top:41%; font-size:12.5px;}
-  .toast{bottom:auto; top:calc(max(10px, env(safe-area-inset-top)) + 160px);}
+  .toast{bottom:auto; top:calc(max(10px, env(safe-area-inset-top)) + 196px);}
   .menu-controls{grid-template-columns:1fr;}
   .menu-note{display:none;}
 }
