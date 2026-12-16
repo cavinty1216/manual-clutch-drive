@@ -2,7 +2,7 @@
    World — Three.js scene: terrain, road, props, car, cameras
    ===================================================================== */
 import * as THREE from 'three';
-import { Terrain } from './terrain.js?v=9';
+import { Terrain } from './terrain.js?v=10';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
@@ -527,21 +527,21 @@ export class World {
     car.add(trunk);
 
     // ---------- glass canopy (transparent, so the cockpit view sees out) ----------
-    const canopy = new THREE.Mesh(frustum(1.74, 2.52, 1.44, 1.5, 0.5), glassMat);
+    const canopy = new THREE.Mesh(frustum(1.74, 2.52, 1.44, 1.5, 0.58), glassMat);
     canopy.position.set(0, 0.96, -0.18);
     car.add(canopy);
 
     // roof
     const roof = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.07, 1.6), bodyMat);
-    roof.position.set(0, 1.47, -0.24);
+    roof.position.set(0, 1.55, -0.24);
     roof.castShadow = true;
     car.add(roof);
 
     // pillars (corners of the canopy)
-    const pillarGeo = new THREE.BoxGeometry(0.09, 0.56, 0.09);
+    const pillarGeo = new THREE.BoxGeometry(0.09, 0.62, 0.09);
     [[-0.82, 0.72], [0.82, 0.72], [-0.72, -1.3], [0.72, -1.3]].forEach(([x, z]) => {
       const p = new THREE.Mesh(pillarGeo, trimMat);
-      p.position.set(x, 1.2, z);
+      p.position.set(x, 1.24, z);
       p.rotation.x = z > 0 ? -0.18 : 0.16;
       car.add(p);
     });
@@ -570,17 +570,17 @@ export class World {
     interior.add(dash);
 
     const binnacle = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.18, 0.14), dashMat);
-    binnacle.position.set(-0.38, 1.16, 0.72);
+    binnacle.position.set(-0.38, 1.12, 0.72);
     interior.add(binnacle);
     const binFace = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.15),
       new THREE.MeshStandardMaterial({ color: 0x08202c, emissive: 0x0f6a86, emissiveIntensity: 0.9 }));
-    binFace.position.set(-0.38, 1.16, 0.795);
+    binFace.position.set(-0.38, 1.12, 0.795);
     binFace.rotation.y = Math.PI;
     interior.add(binFace);
 
     // steering wheel
     const wheelGroup = new THREE.Group();
-    wheelGroup.position.set(-0.38, 1.12, 0.6);
+    wheelGroup.position.set(-0.38, 1.04, 0.58);
     wheelGroup.rotation.x = -0.34;
     wheelGroup.add(new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.026, 8, 24), trimMat));
     for (let i = 0; i < 3; i++) {
@@ -620,10 +620,10 @@ export class World {
 
     // rear-view mirror + roof lining
     const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.09, 0.04), trimMat);
-    mirror.position.set(0, 1.38, 0.34);
+    mirror.position.set(0, 1.42, 0.42);
     interior.add(mirror);
     const lining = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.04, 1.55), new THREE.MeshStandardMaterial({ color: 0x20242c, roughness: 1, side: THREE.DoubleSide }));
-    lining.position.set(0, 1.43, -0.24);
+    lining.position.set(0, 1.51, -0.24);
     interior.add(lining);
 
     car.add(interior);
@@ -711,7 +711,7 @@ export class World {
     const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw);
 
     if (this.cameraMode === 'cockpit') {
-      const localX = -0.38, localY = 1.27, localZ = 0.02;
+      const localX = -0.38, localY = 1.22, localZ = 0.02;
       const rx = Math.cos(v.yaw), rz = -Math.sin(v.yaw);
       const px = v.x + fx * localZ + rx * localX;
       const pz = v.z + fz * localZ + rz * localX;
@@ -725,7 +725,7 @@ export class World {
         v.z + fz * 26 + rz * (v.steerAngle || 0) * 4
       );
       cam.lookAt(look);
-      cam.rotation.z = -(v.rollAngle || 0) * 0.5 - (v.steer || 0) * 0.01;
+      cam.rotateZ(-(v.rollAngle || 0) * 0.5 - (v.steer || 0) * 0.012);
       cam.fov = lerp(cam.fov, 68 + Math.min(16, speed * 0.42), 1 - Math.exp(-dt * 4));
     } else {
       const dist = 6.4 + Math.min(4.4, speed * 0.075);
