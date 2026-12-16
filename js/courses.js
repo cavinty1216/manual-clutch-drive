@@ -97,6 +97,29 @@ export const COURSES = {
     gates: [],
     sceneries: { trees: 190, poles: 20, cones: 14 },
     timeLimit: 0
+  },
+
+  /* ---------------------------------------------------------------
+     AI 라이벌 배틀 — 1랩 서킷, 약점을 기억하는 적응형 AI 라이벌과 승부
+     --------------------------------------------------------------- */
+  battle: {
+    id: 'battle',
+    nameKey: 'modeBattle',
+    descKey: 'modeBattleDesc',
+    width: 12,
+    closed: true,
+    spawn: { x: -2.4, z: -14, yaw: 0 },
+    terrain: 'hills',
+    path: [
+      [0, 0, 0], [0, 62, 0.8], [12, 114, 2.0], [46, 142, 3.6], [92, 136, 4.6], [124, 102, 5.0],
+      [130, 58, 4.6], [114, 18, 4.0], [84, -4, 3.4], [82, -48, 2.6], [62, -88, 1.6], [34, -108, 0.8],
+      [4, -100, 0.4], [-2, -66, 0.1], [0, -28, 0]
+    ],
+    startLine: { x: 0, z: 0, yaw: 0 },
+    gates: [],
+    markers: [],
+    sceneries: { trees: 220, poles: 30, cones: 0 },
+    timeLimit: 0
   }
 };
 

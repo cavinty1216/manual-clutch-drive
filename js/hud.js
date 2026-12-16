@@ -1,7 +1,7 @@
 /* =====================================================================
    HUD — gauges, clutch bar, objectives, toasts
    ===================================================================== */
-import { t, onLangChange } from './i18n.js?v=20';
+import { t, onLangChange } from './i18n.js?v=21';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const el = (id) => document.getElementById(id);
@@ -46,6 +46,16 @@ export class Hud {
     this.csKnob = el('csKnob');
     this.csTag = el('csTag');
     this.clutchSlider = el('clutchSlider');
+    this.aiBanner = el('aiBanner');
+    this.aiAvatar = el('aiAvatar');
+    this.aiLabel = el('aiLabel');
+    this.aiMsg = el('aiMsg');
+    this.battleBar = el('battleBar');
+    this.bbGap = el('bbGap');
+    this.bbRivalFill = el('bbRivalFill');
+    this.bbPlayerFill = el('bbPlayerFill');
+    this._ai = null;
+    this.lastAi = null;
     this._msgTimer = 0;
     this._toastTimer = 0;
     this._lastGear = null;
@@ -86,6 +96,58 @@ export class Hud {
 
   show() { this.root.classList.remove('is-hidden'); }
   hide() { this.root.classList.add('is-hidden'); }
+
+  /* ---------- AI radio: ONE clean line at a time (coach or rival) ---------- */
+  aiSay(msg) {
+    if (!this.aiBanner) return;
+    clearTimeout(this._aiHide);
+    const ch = msg.channel === 'rival' ? 'rival' : 'coach';
+    const txt = msg.text || t(msg.key, msg.vars);
+    this._ai = { ch, text: txt, key: msg.key, vars: msg.vars || {}, kind: msg.kind || '', dur: msg.dur || 3.4, timer: msg.dur || 3.4, shown: -1 };
+    this.aiBanner.className = `ai-banner show ${ch} ${msg.kind || ''}`;
+    this.aiBanner.dataset.channel = ch;
+    this.aiBanner.dataset.full = txt;
+    if (this.aiAvatar) this.aiAvatar.textContent = ch === 'rival' ? '🏎️' : '🤖';
+    if (this.aiLabel) this.aiLabel.textContent = t(ch === 'rival' ? 'aiRivalLabel' : 'aiCoachLabel');
+    if (this.aiMsg) this.aiMsg.textContent = '';
+    this.lastAi = { channel: ch, key: msg.key, text: txt, at: Date.now() };
+  }
+
+  clearAi() {
+    this._ai = null;
+    clearTimeout(this._aiHide);
+    if (this.aiBanner) this.aiBanner.className = 'ai-banner';
+    if (this.aiMsg) this.aiMsg.textContent = '';
+  }
+
+  /* re-translate the line that is currently on screen after a language switch */
+  aiRelang(fn) {
+    if (!this._ai) return;
+    const txt = fn(this._ai.key, this._ai.vars);
+    if (!txt) return;
+    this._ai.text = txt;
+    this._ai.shown = -1;
+    if (this.aiBanner) this.aiBanner.dataset.full = txt;
+  }
+
+  refreshAiLabel() {
+    if (this._ai && this.aiLabel) this.aiLabel.textContent = t(this._ai.ch === 'rival' ? 'aiRivalLabel' : 'aiCoachLabel');
+  }
+
+  setBattleVisible(on) {
+    if (this.battleBar) this.battleBar.classList.toggle('is-hidden', !on);
+  }
+
+  updateBattle({ gap, pFrac, rFrac }) {
+    if (!this.battleBar) return;
+    if (this.bbGap) {
+      const g = Math.abs(gap);
+      this.bbGap.textContent = (gap >= 0 ? '▲ ' : '▼ ') + g.toFixed(1) + 'm';
+      this.bbGap.className = gap >= 0 ? 'ahead' : 'behind';
+    }
+    if (this.bbRivalFill) this.bbRivalFill.style.width = `${clamp(rFrac, 0, 1) * 100}%`;
+    if (this.bbPlayerFill) this.bbPlayerFill.style.width = `${clamp(pFrac, 0, 1) * 100}%`;
+  }
 
   setMode(course) {
     this.modeBadge.textContent = t(course.nameKey);
@@ -140,6 +202,20 @@ export class Hud {
   }
 
   update(dt, v, extra = {}) {
+    // AI radio line typewriter + auto hide
+    if (this._ai) {
+      const a = this._ai;
+      a.timer -= dt;
+      const p = clamp((a.dur - a.timer) * 38, 0, a.text.length);
+      const n = Math.floor(p);
+      if (n !== a.shown && this.aiMsg) { this.aiMsg.textContent = a.text.slice(0, n); a.shown = n; }
+      if (a.timer <= 0) {
+        if (this.aiMsg) this.aiMsg.textContent = a.text;
+        a.shown = a.text.length;
+        if (this.aiBanner) this.aiBanner.className = `ai-banner ${a.ch}`;
+        this._ai = null;
+      }
+    }
     if (this._msgTimer > 0) {
       this._msgTimer -= dt;
       if (this._msgTimer <= 0) this.clearMessage();

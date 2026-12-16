@@ -2,7 +2,7 @@
    World — Three.js scene: terrain, road, props, car, cameras
    ===================================================================== */
 import * as THREE from 'three';
-import { Terrain } from './terrain.js?v=20';
+import { Terrain } from './terrain.js?v=21';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
@@ -24,6 +24,12 @@ const THEMES = {
     sun: 0xfff3d6, sunPos: [80, 120, -60], sunIntensity: 3.3,
     hemiSky: 0xdcf0ff, hemiGround: 0x5a6749, hemiIntensity: 1.55,
     grass: [0x557640, 0x608041], rock: 0x74746a, road: 0x2a2c31
+  },
+  battle: {
+    skyTop: 0x171a3d, skyHorizon: 0xff8f6b, fog: 0x6a5878, fogDensity: 0.0022,
+    sun: 0xffb27a, sunPos: [-95, 52, 70], sunIntensity: 3.3,
+    hemiSky: 0xcdb4e8, hemiGround: 0x3d3a52, hemiIntensity: 1.35,
+    grass: [0x3f4a45, 0x4a5450], rock: 0x5c5666, road: 0x24252c
   }
 };
 
@@ -126,6 +132,7 @@ export class World {
     // clear previous world
     this.worldGroup.clear();
     if (this.carGroup) { this.scene.remove(this.carGroup); this.carGroup = null; }
+    if (this.rivalGroup) { this.scene.remove(this.rivalGroup); this.rivalGroup = null; }
 
     this.scene.background = makeSkyTexture(th.skyTop, th.skyHorizon);
     this.scene.fog = new THREE.FogExp2(th.fog, th.fogDensity);
@@ -168,6 +175,7 @@ export class World {
     this._buildMarkers(course);
     this._buildGates(course);
     this._buildCar();
+    this._buildRival();
 
     this.sunDirection = new THREE.Vector3(...th.sunPos).normalize();
     return this;
@@ -694,6 +702,115 @@ export class World {
 
     this.carGroup = car;
     this.scene.add(car);
+  }
+
+  /* ----------------------------------------------------------------- */
+  /* AI rival car — silver + neon violet sports coupe with lights      */
+  _buildRival() {
+    const car = new THREE.Group();
+    car.rotation.order = 'YXZ';
+    car.visible = false;
+
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xd8e0ee, roughness: 0.26, metalness: 0.86 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x12151f, roughness: 0.6, metalness: 0.3 });
+    const neonMat = new THREE.MeshStandardMaterial({ color: 0xa98bff, emissive: 0x7c4dff, emissiveIntensity: 2.4, roughness: 0.35 });
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0x2a3f6e, roughness: 0.08, metalness: 0.25, transparent: true, opacity: 0.55, side: THREE.DoubleSide
+    });
+    const headMat = new THREE.MeshStandardMaterial({ color: 0xeaf6ff, emissive: 0xd8f0ff, emissiveIntensity: 2.6 });
+    const tailMat = new THREE.MeshStandardMaterial({ color: 0x8c0f1c, emissive: 0xff2255, emissiveIntensity: 1.0 });
+    this.rivalBrakeMat = tailMat;
+
+    const lower = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.42, 4.34), bodyMat);
+    lower.position.y = 0.68; lower.castShadow = true; lower.receiveShadow = true;
+    car.add(lower);
+    const splitter = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.12, 0.42), darkMat);
+    splitter.position.set(0, 0.46, 2.12); car.add(splitter);
+    const diffuser = splitter.clone(); diffuser.position.z = -2.12; car.add(diffuser);
+    const hood = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.09, 1.42), bodyMat);
+    hood.position.set(0, 0.94, 1.38); hood.castShadow = true; car.add(hood);
+    const trunk = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.11, 0.95), bodyMat);
+    trunk.position.set(0, 0.96, -1.62); trunk.castShadow = true; car.add(trunk);
+
+    const canopy = new THREE.Mesh(frustum(1.72, 2.42, 1.34, 1.32, 0.54), glassMat);
+    canopy.position.set(0, 0.92, -0.16); car.add(canopy);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.07, 1.3), bodyMat);
+    roof.position.set(0, 1.47, -0.18); roof.castShadow = true; car.add(roof);
+
+    const spoiler = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.06, 0.36), darkMat);
+    spoiler.position.set(0, 1.12, -2.0); car.add(spoiler);
+    [-0.7, 0.7].forEach((x) => {
+      const stand = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.2, 0.12), darkMat);
+      stand.position.set(x, 1.02, -2.0); car.add(stand);
+    });
+
+    // neon side strips + front DRL
+    [-0.965, 0.965].forEach((x) => {
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.07, 3.5), neonMat);
+      strip.position.set(x, 0.56, 0.0); car.add(strip);
+    });
+    const drl = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.045, 0.05), neonMat);
+    drl.position.set(0, 0.68, 2.2); car.add(drl);
+
+    // head lights
+    [-0.6, 0.6].forEach((x) => {
+      const h = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.1, 0.06), headMat);
+      h.position.set(x, 0.82, 2.19); car.add(h);
+    });
+    // tail light bar (brake) + side tails
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.07, 0.05), tailMat);
+    bar.position.set(0, 0.86, -2.19); car.add(bar);
+    [-0.62, 0.62].forEach((x) => {
+      const t2 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.13, 0.05), tailMat);
+      t2.position.set(x, 0.9, -2.19); car.add(t2);
+    });
+
+    // wheels
+    this.rivalWheels = [];
+    const tireGeo = new THREE.CylinderGeometry(0.33, 0.33, 0.27, 18);
+    const tireMat = new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.95 });
+    const rimGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.28, 10);
+    const rimMat = new THREE.MeshStandardMaterial({ color: 0xb7a4ff, roughness: 0.3, metalness: 0.9, emissive: 0x3a2a80, emissiveIntensity: 0.8 });
+    [[-0.94, 1.36, true], [0.94, 1.36, true], [-0.94, -1.36, false], [0.94, -1.36, false]].forEach(([x, z, front]) => {
+      const g = new THREE.Group();
+      g.position.set(x, 0.33, z);
+      g.rotation.order = 'YXZ';
+      const t = new THREE.Mesh(tireGeo, tireMat); t.rotation.z = Math.PI / 2; t.castShadow = true;
+      const r = new THREE.Mesh(rimGeo, rimMat); r.rotation.z = Math.PI / 2;
+      g.add(t, r); g.userData.front = front;
+      car.add(g); this.rivalWheels.push(g);
+    });
+
+    // floating AI tag
+    const tag = new THREE.Sprite(textSprite('AI', '#c4a8ff'));
+    tag.scale.set(1.7, 0.85, 1);
+    tag.position.set(0, 2.35, 0);
+    car.add(tag);
+    this.rivalTag = tag;
+
+    this.rivalGroup = car;
+    this.scene.add(car);
+  }
+
+  setRivalVisible(on) {
+    if (this.rivalGroup) this.rivalGroup.visible = !!on;
+  }
+
+  updateRival(st, dt) {
+    const g = this.rivalGroup;
+    if (!g || !st) return;
+    g.position.set(st.x, (st.y || 0) + 0.02, st.z);
+    g.rotation.y = st.yaw || 0;
+    g.rotation.x = -(st.pitch || 0);
+    g.rotation.z = st.roll || 0;
+    if (this.rivalWheels) {
+      for (const w of this.rivalWheels) {
+        w.rotation.x = st.wheelSpin || 0;
+        if (w.userData.front) w.rotation.y = st.steer || 0;
+      }
+    }
+    if (this.rivalBrakeMat) this.rivalBrakeMat.emissiveIntensity = (st.brake || 0) > 0.3 ? 3.4 : 0.95;
+    if (this.rivalTag) this.rivalTag.position.y = 2.35 + Math.sin((this.time || 0) * 3.2) * 0.06;
   }
 
   /* ----------------------------------------------------------------- */
