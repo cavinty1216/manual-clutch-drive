@@ -2,27 +2,27 @@
    World — Three.js scene: terrain, road, props, car, cameras
    ===================================================================== */
 import * as THREE from 'three';
-import { Terrain } from './terrain.js?v=17';
+import { Terrain } from './terrain.js?v=18';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 const THEMES = {
   master: {
     skyTop: 0x1b2f4d, skyHorizon: 0x8fa7bd, fog: 0x5d7288, fogDensity: 0.0028,
-    sun: 0xffd9a8, sunPos: [-90, 70, 120], sunIntensity: 3.0,
-    hemiSky: 0xa8c2e0, hemiGround: 0x39412e, hemiIntensity: 1.25,
+    sun: 0xffd9a8, sunPos: [-90, 70, 120], sunIntensity: 3.2,
+    hemiSky: 0xb6cfe8, hemiGround: 0x44503a, hemiIntensity: 1.5,
     grass: [0x41532f, 0x4a5c35], rock: 0x5a5a58, road: 0x22252a
   },
   touge: {
     skyTop: 0x252042, skyHorizon: 0xe08a52, fog: 0x6d565e, fogDensity: 0.0026,
-    sun: 0xffb066, sunPos: [-120, 46, -60], sunIntensity: 3.2,
-    hemiSky: 0xbf9cb0, hemiGround: 0x453930, hemiIntensity: 1.0,
+    sun: 0xffb066, sunPos: [-120, 46, -60], sunIntensity: 3.4,
+    hemiSky: 0xc9a6ba, hemiGround: 0x4d4036, hemiIntensity: 1.25,
     grass: [0x3b4830, 0x455033], rock: 0x59534a, road: 0x24242a
   },
   free: {
     skyTop: 0x2f79b4, skyHorizon: 0xc9e0ef, fog: 0xa9c2d4, fogDensity: 0.0019,
-    sun: 0xfff3d6, sunPos: [80, 120, -60], sunIntensity: 3.2,
-    hemiSky: 0xd8ecff, hemiGround: 0x4f5a42, hemiIntensity: 1.35,
+    sun: 0xfff3d6, sunPos: [80, 120, -60], sunIntensity: 3.3,
+    hemiSky: 0xdcf0ff, hemiGround: 0x5a6749, hemiIntensity: 1.55,
     grass: [0x557640, 0x608041], rock: 0x74746a, road: 0x2a2c31
   }
 };
@@ -152,7 +152,7 @@ export class World {
     this.sun.intensity = th.sunIntensity;
     this.sun.position.set(th.sunPos[0], th.sunPos[1], th.sunPos[2]);
     if (!this.fill) {
-      this.fill = new THREE.DirectionalLight(0xbfd4ff, 0.55);
+      this.fill = new THREE.DirectionalLight(0xbfd4ff, 0.95);
       this.scene.add(this.fill);
     }
     this.fill.position.set(-th.sunPos[0] * 0.8, th.sunPos[1] * 0.5, -th.sunPos[2] * 0.8);

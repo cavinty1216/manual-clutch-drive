@@ -389,8 +389,9 @@ export class Vehicle {
 
     // clutch kick detection — dumping the clutch at high rpm while moving
     if (this.gear !== 0 && this.rpm > 3600 && capacity > P.clutchCap * 0.35 && Math.abs(this.vx) > 4 &&
-      Math.abs(this.slipOmega) > 9 && this.kickTimer <= 0) {
+      Math.abs(this.slipOmega) > 16 && this.kickTimer <= 0 && this.time - (this._lastKick || -9) > 2.5) {
       this.kickTimer = 0.45;
+      this._lastKick = this.time;
       this.events.push({ type: 'kick' });
     }
 
