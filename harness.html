@@ -19,11 +19,12 @@
   const mode = p.get('mode') || 'master';
   const auto = p.get('autostart') === '1' ? '&autostart=1' : '';
   const cam = p.get('cam') ? '&cam=' + p.get('cam') : '';
+  const cb = p.get('cb') || Date.now().toString(36);
   const wrap = document.getElementById('wrap');
   wrap.style.width = w + 'px';
   wrap.style.height = h + 'px';
   const f = document.getElementById('f');
-  f.src = './index.html?touch=' + touch + '&mode=' + mode + auto + cam;
+  f.src = './index.html?touch=' + touch + '&mode=' + mode + auto + cam + '&cb=' + cb;
   window.__vf = f;
   window.__vsize = { w, h };
 </script>
