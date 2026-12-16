@@ -2,7 +2,7 @@
    World — Three.js scene: terrain, road, props, car, cameras
    ===================================================================== */
 import * as THREE from 'three';
-import { Terrain } from './terrain.js?v=10';
+import { Terrain } from './terrain.js?v=11';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
@@ -539,12 +539,15 @@ export class World {
 
     // pillars (corners of the canopy)
     const pillarGeo = new THREE.BoxGeometry(0.09, 0.62, 0.09);
+    const pillars = [];
     [[-0.82, 0.72], [0.82, 0.72], [-0.72, -1.3], [0.72, -1.3]].forEach(([x, z]) => {
       const p = new THREE.Mesh(pillarGeo, trimMat);
       p.position.set(x, 1.24, z);
       p.rotation.x = z > 0 ? -0.18 : 0.16;
       car.add(p);
+      pillars.push(p);
     });
+    this.cockpitHide = [canopy, roof, ...pillars];
 
     // side mirrors
     [[-1, 0.98], [1, -0.98]].forEach(([s, x]) => {
@@ -627,6 +630,8 @@ export class World {
     interior.add(lining);
 
     car.add(interior);
+    this.interior = interior;
+    if (this.cockpitHide) this.cockpitHide.push(lining);
 
     // ---------- lights ----------
     const headGeo = new THREE.BoxGeometry(0.4, 0.13, 0.06);
@@ -756,7 +761,8 @@ export class World {
   setCameraMode(mode) {
     this.cameraMode = mode === 'cockpit' ? 'cockpit' : 'chase';
     this._camInit = false;
-    if (this.interior) this.interior.visible = true;
+    const inside = this.cameraMode === 'cockpit';
+    if (this.cockpitHide) this.cockpitHide.forEach((o) => { o.visible = !inside; });
   }
 
   resize(w, h) {
