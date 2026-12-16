@@ -2,7 +2,7 @@
    World — Three.js scene: terrain, road, props, car, cameras
    ===================================================================== */
 import * as THREE from 'three';
-import { Terrain } from './terrain.js?v=11';
+import { Terrain } from './terrain.js?v=12';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
@@ -526,6 +526,14 @@ export class World {
     trunk.castShadow = true;
     car.add(trunk);
 
+    // exterior shell is hidden in cockpit view; this nose stays
+    this.exteriorShell = [lower, bumpF, bumpR, hood, trunk];
+    const cockpitHood = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.08, 1.55), bodyMat);
+    cockpitHood.position.set(0, 1.0, 1.36);
+    cockpitHood.visible = false;
+    car.add(cockpitHood);
+    this.cockpitOnly = [cockpitHood];
+
     // ---------- glass canopy (transparent, so the cockpit view sees out) ----------
     const canopy = new THREE.Mesh(frustum(1.74, 2.52, 1.44, 1.5, 0.58), glassMat);
     canopy.position.set(0, 0.96, -0.18);
@@ -566,7 +574,7 @@ export class World {
 
     // ---------- interior (cockpit view) ----------
     const interior = new THREE.Group();
-    const dashMat = new THREE.MeshStandardMaterial({ color: 0x1a1d24, roughness: 0.95 });
+    const dashMat = new THREE.MeshStandardMaterial({ color: 0x2b3039, roughness: 0.95 });
     const dash = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.3, 0.42), dashMat);
     dash.position.set(0, 1.05, 0.78);
     dash.rotation.x = -0.14;
@@ -583,9 +591,9 @@ export class World {
 
     // steering wheel
     const wheelGroup = new THREE.Group();
-    wheelGroup.position.set(-0.38, 1.04, 0.58);
+    wheelGroup.position.set(-0.38, 1.0, 0.56);
     wheelGroup.rotation.x = -0.34;
-    wheelGroup.add(new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.026, 8, 24), trimMat));
+    wheelGroup.add(new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.024, 8, 24), trimMat));
     for (let i = 0; i < 3; i++) {
       const a = (i / 3) * Math.PI * 2 + Math.PI / 2;
       const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.02, 0.02), new THREE.MeshStandardMaterial({ color: 0x2a2e36 }));
@@ -716,7 +724,7 @@ export class World {
     const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw);
 
     if (this.cameraMode === 'cockpit') {
-      const localX = -0.38, localY = 1.22, localZ = 0.02;
+      const localX = -0.38, localY = 1.22, localZ = -0.1;
       const rx = Math.cos(v.yaw), rz = -Math.sin(v.yaw);
       const px = v.x + fx * localZ + rx * localX;
       const pz = v.z + fz * localZ + rz * localX;
@@ -763,6 +771,8 @@ export class World {
     this._camInit = false;
     const inside = this.cameraMode === 'cockpit';
     if (this.cockpitHide) this.cockpitHide.forEach((o) => { o.visible = !inside; });
+    if (this.exteriorShell) this.exteriorShell.forEach((o) => { o.visible = !inside; });
+    if (this.cockpitOnly) this.cockpitOnly.forEach((o) => { o.visible = inside; });
   }
 
   resize(w, h) {
