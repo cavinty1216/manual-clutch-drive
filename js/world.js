@@ -2,7 +2,7 @@
    World — Three.js scene: terrain, road, props, car, cameras
    ===================================================================== */
 import * as THREE from 'three';
-import { Terrain } from './terrain.js?v=14';
+import { Terrain } from './terrain.js?v=15';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
@@ -750,8 +750,9 @@ export class World {
       cam.rotateZ(-(v.rollAngle || 0) * 0.5 - (v.steer || 0) * 0.012);
       cam.fov = lerp(cam.fov, 68 + Math.min(16, speed * 0.42), 1 - Math.exp(-dt * 4));
     } else {
-      const dist = 6.4 + Math.min(4.4, speed * 0.075);
-      const height = 2.55 + Math.min(1.2, speed * 0.02);
+      const portrait = cam.aspect < 1;
+      const dist = (portrait ? 7.4 : 6.4) + Math.min(4.4, speed * 0.075);
+      const height = (portrait ? 3.0 : 2.55) + Math.min(1.2, speed * 0.02);
       const tx = v.x - fx * dist;
       const tz = v.z - fz * dist;
       const ty = (v.y || 0) + height;
@@ -763,7 +764,7 @@ export class World {
       cam.position.copy(this.camPos);
       const look = this._scratch.v1.set(v.x + fx * 7, (v.y || 0) + 1.15, v.z + fz * 7);
       cam.lookAt(look);
-      cam.fov = lerp(cam.fov, 60 + Math.min(16, speed * 0.5), 1 - Math.exp(-dt * 4));
+      cam.fov = lerp(cam.fov, (portrait ? 68 : 60) + Math.min(16, speed * 0.5), 1 - Math.exp(-dt * 4));
     }
     cam.updateProjectionMatrix();
 

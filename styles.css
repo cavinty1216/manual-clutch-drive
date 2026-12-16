@@ -433,21 +433,22 @@ body.desktop .kb-hints b{
 /* ========================= RESPONSIVE ========================= */
 @media (max-width:900px){
   .cluster{
-    bottom:auto; top:calc(max(10px, env(safe-area-inset-top)) + 52px);
-    gap:9px; padding:7px 11px; max-width:calc(100vw - 20px);
+    bottom:auto; top:calc(max(10px, env(safe-area-inset-top)) + 50px);
+    gap:8px; padding:6px 10px; max-width:calc(100vw - 16px);
   }
-  .cluster-tach{width:104px;}
-  .speed{font-size:26px;}
-  .cluster-speed{min-width:58px;}
-  .cluster-bars{min-width:110px; gap:5px;}
-  .hud-left{top:calc(max(10px, env(safe-area-inset-top)) + 168px); width:min(230px, 60vw);}
-  .hud-right{top:auto; bottom:calc(max(10px, env(safe-area-inset-bottom)) + 250px); display:none;}
-  .objective{padding:9px 11px;}
-  .obj-title{font-size:12.5px;}
-  .obj-desc{font-size:10px;}
+  .cluster-tach{width:94px;}
+  .speed{font-size:24px;}
+  .cluster-speed{min-width:52px;}
+  .cluster-bars{min-width:104px; gap:4px;}
+  .hud-left{top:calc(max(10px, env(safe-area-inset-top)) + 150px); width:min(230px, 62vw);}
+  .hud-right{bottom:calc(max(10px, env(safe-area-inset-bottom)) + 250px); display:none;}
+  .objective{padding:8px 10px;}
+  .obj-title{font-size:12px;}
+  .obj-desc{font-size:9.5px;}
   .telemetry{display:none;}
   .kb-hints{display:none !important;}
-  .toast{bottom:auto; top:calc(max(10px, env(safe-area-inset-top)) + 152px);}
+  .center-msg{top:34%; font-size:12.5px;}
+  .toast{bottom:auto; top:calc(max(10px, env(safe-area-inset-top)) + 160px);}
   .menu-controls{grid-template-columns:1fr;}
   .menu-note{display:none;}
 }
