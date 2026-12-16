@@ -2,7 +2,7 @@
    World — Three.js scene: terrain, road, props, car, cameras
    ===================================================================== */
 import * as THREE from 'three';
-import { Terrain } from './terrain.js?v=13';
+import { Terrain } from './terrain.js?v=14';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
@@ -528,8 +528,9 @@ export class World {
 
     // exterior shell is hidden in cockpit view; this nose stays
     this.exteriorShell = [lower, bumpF, bumpR, hood, trunk];
-    const cockpitHood = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.08, 1.55), bodyMat);
-    cockpitHood.position.set(0, 1.0, 1.36);
+    const cockpitHood = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.06, 1.1), bodyMat);
+    cockpitHood.position.set(0, 0.94, 1.58);
+    cockpitHood.rotation.x = 0.02;
     cockpitHood.visible = false;
     car.add(cockpitHood);
     this.cockpitOnly = [cockpitHood];
@@ -558,13 +559,16 @@ export class World {
     this.cockpitHide = [canopy, roof, ...pillars];
 
     // side mirrors
+    this.mirrorParts = [];
     [[-1, 0.98], [1, -0.98]].forEach(([s, x]) => {
       const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 0.05), trimMat);
       arm.position.set(x + s * 0.06, 1.16, 0.62);
       car.add(arm);
+      this.mirrorParts.push(arm);
       const mir = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.13, 0.18), bodyMat);
       mir.position.set(x + s * 0.14, 1.17, 0.6);
       car.add(mir);
+      this.mirrorParts.push(mir);
     });
 
     // rear spoiler
@@ -575,8 +579,8 @@ export class World {
     // ---------- interior (cockpit view) ----------
     const interior = new THREE.Group();
     const dashMat = new THREE.MeshStandardMaterial({ color: 0x2b3039, roughness: 0.95 });
-    const dash = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.2, 0.5), dashMat);
-    dash.position.set(0, 0.9, 0.9);
+    const dash = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.22, 0.46), dashMat);
+    dash.position.set(0, 0.88, 0.76);
     dash.rotation.x = -0.1;
     interior.add(dash);
 
@@ -591,7 +595,7 @@ export class World {
 
     // steering wheel
     const wheelGroup = new THREE.Group();
-    wheelGroup.position.set(-0.38, 0.96, 0.62);
+    wheelGroup.position.set(-0.38, 0.94, 0.58);
     wheelGroup.rotation.x = -0.34;
     wheelGroup.add(new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.024, 8, 24), trimMat));
     for (let i = 0; i < 3; i++) {
@@ -651,6 +655,7 @@ export class World {
       const h = new THREE.Mesh(headGeo, lightMat);
       h.position.set(x, 0.86, 2.19);
       car.add(h);
+      if (this.exteriorShell) this.exteriorShell.push(h);
     });
     const tailGeo = new THREE.BoxGeometry(0.44, 0.12, 0.05);
     [-0.6, 0.6].forEach((x) => {
@@ -728,7 +733,7 @@ export class World {
     const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw);
 
     if (this.cameraMode === 'cockpit') {
-      const localX = -0.38, localY = 1.17, localZ = -0.08;
+      const localX = -0.38, localY = 1.24, localZ = -0.06;
       const rx = Math.cos(v.yaw), rz = -Math.sin(v.yaw);
       const px = v.x + fx * localZ + rx * localX;
       const pz = v.z + fz * localZ + rz * localX;
@@ -778,6 +783,7 @@ export class World {
     if (this.exteriorShell) this.exteriorShell.forEach((o) => { o.visible = !inside; });
     if (this.cockpitOnly) this.cockpitOnly.forEach((o) => { o.visible = inside; });
     if (this.interiorRest) this.interiorRest.forEach((o) => { o.visible = !inside; });
+    if (this.mirrorParts) this.mirrorParts.forEach((o) => { o.visible = !inside; });
     if (this.interior) this.interior.visible = true;
   }
 

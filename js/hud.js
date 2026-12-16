@@ -1,7 +1,7 @@
 /* =====================================================================
    HUD — gauges, clutch bar, objectives, toasts
    ===================================================================== */
-import { t, onLangChange } from './i18n.js?v=13';
+import { t, onLangChange } from './i18n.js?v=14';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const el = (id) => document.getElementById(id);
