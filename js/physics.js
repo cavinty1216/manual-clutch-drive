@@ -26,7 +26,7 @@ export const P = {
   stallRpm: 420,
   clutchCap: 238,
   biteStart: 0.62,   // pedal position where the clutch starts to bite
-  biteEnd: 0.34,     // pedal position of full clamp
+  biteEnd: 0.30,     // pedal position of full clamp
   brakeForce: 12500,
   dragC: 0.42,
   rollRes: 0.014
@@ -218,7 +218,7 @@ export class Vehicle {
     // ---------- clutch engagement & capacity ----------
     const e = clamp((P.biteStart - this.pedal) / (P.biteStart - P.biteEnd), 0, 1);
     this.engagement = e * e * (3 - 2 * e);              // smoothstep feel
-    const capacity = P.clutchCap * Math.pow(this.engagement, 1.35) * this.glaze;
+    const capacity = P.clutchCap * Math.pow(this.engagement, 1.2) * this.glaze;
 
     // ---------- engine ----------
     let Te = 0;
@@ -235,13 +235,13 @@ export class Vehicle {
       let thr = this.throttle;
       if (rpm > P.redline + 250) thr *= 0.0;             // rev limiter fuel cut
       Te = thr * torqueCurve(rpm);
-      // idle governor
-      if (thr < 0.06 && rpm < 1350) {
-        Te += clamp((950 - rpm) / 700, 0, 1) * 34;
+      // idle governor (holds ~850 rpm with the throttle shut)
+      if (thr < 0.06) {
+        Te += 15 + clamp((880 - rpm) * 0.09, -6, 30);
       }
       // engine friction / pumping
-      Te -= 7 + rpm * 0.0072;
-      if (thr < 0.04) Te -= 9 + rpm * 0.0035;
+      Te -= 6 + rpm * 0.0055;
+      if (thr < 0.04) Te -= 4 + rpm * 0.002;
     } else {
       Te = -(3 + rpm * 0.006);
     }

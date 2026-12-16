@@ -2,13 +2,13 @@
    MANUAL CLUTCH DRIVE — main
    ===================================================================== */
 import * as THREE from 'three';
-import { World } from './world.js?v=6';
-import { Vehicle, GEAR_NAMES } from './physics.js?v=6';
-import { getCourse, COURSES } from './courses.js?v=6';
-import { Input } from './input.js?v=6';
-import { CarAudio } from './audio.js?v=6';
-import { Hud } from './hud.js?v=6';
-import { t, setLang, getLang, renderDom, toggleLang, onLangChange } from './i18n.js?v=6';
+import { World } from './world.js?v=7';
+import { Vehicle, GEAR_NAMES } from './physics.js?v=7';
+import { getCourse, COURSES } from './courses.js?v=7';
+import { Input } from './input.js?v=7';
+import { CarAudio } from './audio.js?v=7';
+import { Hud } from './hud.js?v=7';
+import { t, setLang, getLang, renderDom, toggleLang, onLangChange } from './i18n.js?v=7';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
