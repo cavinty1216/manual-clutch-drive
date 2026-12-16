@@ -11,7 +11,7 @@ const STR = {
     challenge: '챌린지', timed: '타임어택', practice: '연습',
 
     clutch: '클러치', engage: '체결', clutchTemp: '클러치 온도', overheat: '과열', slip: '슬립', ignition: '시동',
-    gear: '기어', tmSlope: '경사', tmStalls: '시동 꺼짐', tmGrind: '그라인딩',
+    gear: '기어', tmSlope: '경사', tmStalls: '시동 꺼짐', tmGrind: '그라인딩', tmClutchTemp: '클러치',
     stTime: '시간', stBest: '베스트', stTop: '최고속', stShift: '변속 정확도',
 
     menuSub: '클러치 미트 포인트를 잡아라 — 시동이 꺼지는 순간까지 진짜 수동.',
@@ -74,7 +74,7 @@ const STR = {
     challenge: 'CHALLENGE', timed: 'TIME ATTACK', practice: 'PRACTICE',
 
     clutch: 'CLUTCH', engage: 'ENGAGED', clutchTemp: 'CLUTCH TEMP', overheat: 'HOT', slip: 'SLIP', ignition: 'IGN',
-    gear: 'GEAR', tmSlope: 'Slope', tmStalls: 'Stalls', tmGrind: 'Grinds',
+    gear: 'GEAR', tmSlope: 'Slope', tmStalls: 'Stalls', tmGrind: 'Grinds', tmClutchTemp: 'Clutch temp',
     stTime: 'Time', stBest: 'Best', stTop: 'Top speed', stShift: 'Shift score',
 
     menuSub: 'Find the bite point — a manual that stalls if you get it wrong.',
