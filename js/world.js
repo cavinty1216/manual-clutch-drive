@@ -2,7 +2,7 @@
    World — Three.js scene: terrain, road, props, car, cameras
    ===================================================================== */
 import * as THREE from 'three';
-import { Terrain } from './terrain.js?v=12';
+import { Terrain } from './terrain.js?v=13';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
@@ -575,9 +575,9 @@ export class World {
     // ---------- interior (cockpit view) ----------
     const interior = new THREE.Group();
     const dashMat = new THREE.MeshStandardMaterial({ color: 0x2b3039, roughness: 0.95 });
-    const dash = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.3, 0.42), dashMat);
-    dash.position.set(0, 1.05, 0.78);
-    dash.rotation.x = -0.14;
+    const dash = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.2, 0.5), dashMat);
+    dash.position.set(0, 0.9, 0.9);
+    dash.rotation.x = -0.1;
     interior.add(dash);
 
     const binnacle = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.18, 0.14), dashMat);
@@ -591,7 +591,7 @@ export class World {
 
     // steering wheel
     const wheelGroup = new THREE.Group();
-    wheelGroup.position.set(-0.38, 1.0, 0.56);
+    wheelGroup.position.set(-0.38, 0.96, 0.62);
     wheelGroup.rotation.x = -0.34;
     wheelGroup.add(new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.024, 8, 24), trimMat));
     for (let i = 0; i < 3; i++) {
@@ -637,9 +637,13 @@ export class World {
     lining.position.set(0, 1.51, -0.24);
     interior.add(lining);
 
+    // items that clutter the cockpit view
+    this.interiorRest = [binnacle, binFace, floor, seat, seatBack, shifterArm, knob, mirror];
+
     car.add(interior);
     this.interior = interior;
     if (this.cockpitHide) this.cockpitHide.push(lining);
+    if (this.cockpitOnly) this.cockpitOnly.push(dash, wheelGroup);
 
     // ---------- lights ----------
     const headGeo = new THREE.BoxGeometry(0.4, 0.13, 0.06);
@@ -724,7 +728,7 @@ export class World {
     const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw);
 
     if (this.cameraMode === 'cockpit') {
-      const localX = -0.38, localY = 1.22, localZ = -0.1;
+      const localX = -0.38, localY = 1.17, localZ = -0.08;
       const rx = Math.cos(v.yaw), rz = -Math.sin(v.yaw);
       const px = v.x + fx * localZ + rx * localX;
       const pz = v.z + fz * localZ + rz * localX;
@@ -773,6 +777,8 @@ export class World {
     if (this.cockpitHide) this.cockpitHide.forEach((o) => { o.visible = !inside; });
     if (this.exteriorShell) this.exteriorShell.forEach((o) => { o.visible = !inside; });
     if (this.cockpitOnly) this.cockpitOnly.forEach((o) => { o.visible = inside; });
+    if (this.interiorRest) this.interiorRest.forEach((o) => { o.visible = !inside; });
+    if (this.interior) this.interior.visible = true;
   }
 
   resize(w, h) {
