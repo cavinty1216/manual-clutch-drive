@@ -104,9 +104,19 @@ function boot() {
   $('btnPauseSound').addEventListener('click', () => toggleSound());
 
   // touch / desktop classes
-  const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 1 || window.matchMedia('(pointer: coarse)').matches;
+  const params = new URLSearchParams(location.search);
+  const forceTouch = params.get('touch');
+  const coarse = ('ontouchstart' in window) || navigator.maxTouchPoints > 1 || window.matchMedia('(pointer: coarse)').matches;
+  const isTouch = forceTouch === '1' ? true : forceTouch === '0' ? false : coarse;
   document.body.classList.toggle('touch', isTouch);
   document.body.classList.toggle('desktop', !isTouch);
+
+  const qMode = params.get('mode');
+  if (qMode && COURSES[qMode]) {
+    game.mode = qMode;
+    document.querySelectorAll('.mode-card').forEach((c) => c.classList.toggle('is-active', c.dataset.mode === qMode));
+  }
+  if (params.get('cam') === 'cockpit') game.camera = 'cockpit';
 
   window.addEventListener('resize', onResize);
   window.addEventListener('orientationchange', () => setTimeout(onResize, 120));
@@ -121,6 +131,7 @@ function boot() {
     $('loader').classList.add('is-hidden');
     game.inMenu = true;
     if (!rafId) { last = performance.now(); rafId = requestAnimationFrame(loop); }
+    if (params.get('autostart') === '1') startGame(game.mode);
   });
 
   window.__mcd = {

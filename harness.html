@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>MCD test harness</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui}
+  #wrap{position:absolute;left:0;top:0}
+  iframe{border:0;display:block;width:100%;height:100%}
+</style>
+</head>
+<body>
+<div id="wrap"><iframe id="f"></iframe></div>
+<script>
+  const p = new URLSearchParams(location.search);
+  const w = Number(p.get('w') || 390);
+  const h = Number(p.get('h') || 844);
+  const touch = p.get('touch') || (w < 900 ? '1' : '0');
+  const mode = p.get('mode') || 'master';
+  const auto = p.get('autostart') === '1' ? '&autostart=1' : '';
+  const cam = p.get('cam') ? '&cam=' + p.get('cam') : '';
+  const wrap = document.getElementById('wrap');
+  wrap.style.width = w + 'px';
+  wrap.style.height = h + 'px';
+  const f = document.getElementById('f');
+  f.src = './index.html?touch=' + touch + '&mode=' + mode + auto + cam;
+  window.__vf = f;
+  window.__vsize = { w, h };
+</script>
+</body>
+</html>
