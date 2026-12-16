@@ -2,7 +2,7 @@
    World — Three.js scene: terrain, road, props, car, cameras
    ===================================================================== */
 import * as THREE from 'three';
-import { Terrain } from './terrain.js?v=5';
+import { Terrain } from './terrain.js?v=6';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
@@ -93,7 +93,7 @@ export class World {
   constructor(canvas) {
     this.canvas = canvas;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -102,7 +102,7 @@ export class World {
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(62, 1, 0.1, 1400);
-    this.cameraMode = 'chase';
+    this.cameraMode = "chase"; this.quality = 0;
     this.camPos = new THREE.Vector3();
     this.camLook = new THREE.Vector3();
     this.shake = 0;
@@ -655,7 +655,7 @@ export class World {
     const tireMat = new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.95 });
     const rimGeo = new THREE.CylinderGeometry(0.195, 0.195, 0.27, 10);
     const rimMat = new THREE.MeshStandardMaterial({ color: 0xc3c8d2, roughness: 0.32, metalness: 0.9 });
-    [[-0.88, 1.38, true], [0.88, 1.38, true], [-0.88, -1.36, false], [0.88, -1.36, false]].forEach(([x, z, front]) => {
+    [[-0.93, 1.38, true], [0.93, 1.38, true], [-0.93, -1.36, false], [0.93, -1.36, false]].forEach(([x, z, front]) => {
       const g = new THREE.Group();
       g.position.set(x, 0.33, z);
       g.rotation.order = 'YXZ';
@@ -760,10 +760,21 @@ export class World {
   }
 
   resize(w, h) {
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(this.quality > 0 ? 1 : Math.min(window.devicePixelRatio || 1, 1.75));
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+  }
+
+  /* 0 = full, 1 = no retina, 2 = no shadows (for weak phones) */
+  setQuality(level) {
+    if (level === this.quality) return;
+    this.quality = level;
+    if (this.sun) {
+      this.sun.castShadow = level < 2;
+      this.renderer.shadowMap.enabled = level < 2;
+    }
+    this.resize(window.innerWidth, window.innerHeight);
   }
 
   render() { this.renderer.render(this.scene, this.camera); }

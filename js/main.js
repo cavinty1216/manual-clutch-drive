@@ -2,13 +2,13 @@
    MANUAL CLUTCH DRIVE — main
    ===================================================================== */
 import * as THREE from 'three';
-import { World } from './world.js?v=5';
-import { Vehicle, GEAR_NAMES } from './physics.js?v=5';
-import { getCourse, COURSES } from './courses.js?v=5';
-import { Input } from './input.js?v=5';
-import { CarAudio } from './audio.js?v=5';
-import { Hud } from './hud.js?v=5';
-import { t, setLang, getLang, renderDom, toggleLang, onLangChange } from './i18n.js?v=5';
+import { World } from './world.js?v=6';
+import { Vehicle, GEAR_NAMES } from './physics.js?v=6';
+import { getCourse, COURSES } from './courses.js?v=6';
+import { Input } from './input.js?v=6';
+import { CarAudio } from './audio.js?v=6';
+import { Hud } from './hud.js?v=6';
+import { t, setLang, getLang, renderDom, toggleLang, onLangChange } from './i18n.js?v=6';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -31,6 +31,7 @@ const game = {
 let world, vehicle, input, audio, hud;
 let last = 0;
 let rafId = 0;
+const perf = { acc: 0, frames: 0, level: 0 };
 
 /* =====================================================================
    boot
@@ -142,6 +143,17 @@ function boot() {
     camera: (m) => { game.camera = m; world.setCameraMode(m); },
     set: (o) => input.setVirtual(o),
     clear: () => input.setVirtual(null),
+    sim: (secs, inp) => {
+      const st = Object.assign({ throttle: 0, brake: 0, pedal: 1, steer: 0, handbrake: 0 }, inp || {});
+      const n = Math.max(1, Math.round(secs * 60));
+      for (let i = 0; i < n; i++) vehicle.step(1 / 60, st, world.terrain);
+      return vehicle.events.length;
+    },
+    put: (x, z, yaw) => {
+      vehicle.x = x; vehicle.z = z; vehicle.yaw = yaw;
+      vehicle.vx = 0; vehicle.vy = 0; vehicle.r = 0; vehicle.wheelOmega = 0;
+      vehicle.rpm = vehicle.running ? 900 : 0;
+    },
     state: () => ({
       mode: game.mode, running: game.running, paused: game.paused, inMenu: game.inMenu,
       x: +vehicle.x.toFixed(2), z: +vehicle.z.toFixed(2), y: +(vehicle.y || 0).toFixed(2),
@@ -491,6 +503,14 @@ function loop(now) {
   rafId = requestAnimationFrame(loop);
   const dt = Math.min(0.05, (now - last) / 1000) || 0.016;
   last = now;
+
+  // adaptive quality: drop resolution / shadows if the frame rate is low
+  perf.acc += dt; perf.frames++;
+  if (perf.acc > 2.2) {
+    const fps = perf.frames / perf.acc;
+    if (fps < 42 && perf.level < 2) { perf.level++; world.setQuality(perf.level); }
+    perf.acc = 0; perf.frames = 0;
+  }
 
   const st = game.running && !game.paused ? input.update(dt) : { throttle: 0, brake: 1, pedal: 1, steer: 0, handbrake: 1 };
 
