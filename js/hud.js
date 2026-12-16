@@ -1,7 +1,7 @@
 /* =====================================================================
    HUD — gauges, clutch bar, objectives, toasts
    ===================================================================== */
-import { t, onLangChange } from './i18n.js?v=16';
+import { t, onLangChange } from './i18n.js?v=17';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const el = (id) => document.getElementById(id);
@@ -153,7 +153,7 @@ export class Hud {
     const rpm = clamp(v.rpm, 0, 8000);
     const vN = rpm / 8000;
     if (this.needle) this.needle.setAttribute('transform', `rotate(${(-90 + vN * 180).toFixed(2)} 110 112)`);
-    if (this.rpmVal) this.rpmVal.textContent = Math.round(v.rpm / 10) * 10;
+    if (this.rpmVal) this.rpmVal.textContent = (Math.round(v.rpm / 10) * 10) + ' RPM';
     if (this.revLimit) this.revLimit.classList.toggle('on', rpm > 6700);
 
     // speed / gear
