@@ -2,7 +2,7 @@
    World — Three.js scene: terrain, road, props, car, cameras
    ===================================================================== */
 import * as THREE from 'three';
-import { Terrain } from './terrain.js?v=8';
+import { Terrain } from './terrain.js?v=9';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 

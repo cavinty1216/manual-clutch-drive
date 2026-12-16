@@ -299,9 +299,10 @@ export class Vehicle {
     if (this.handbrake > 0.01) {
       this.wheelOmega *= Math.max(0, 1 - this.handbrake * dt * 9);
       if (Math.abs(this.vx) > 0.05) {
-        hbF = this.handbrake * 5600 * gripMul * sign(this.vx);
+        let hbMag = this.handbrake * 6200 * gripMul;
         const maxStop = Math.abs(this.vx) * P.mass / dt;
-        hbF = Math.min(hbF, maxStop) * sign(this.vx);
+        hbMag = Math.min(hbMag, maxStop);
+        hbF = hbMag * sign(this.vx);
       }
     }
 
@@ -358,7 +359,7 @@ export class Vehicle {
     // ---------- clutch heat ----------
     const slip = Math.abs(this.slipOmega);
     this.slipPower = capacity > 0.5 ? slip * Math.abs(Tclutch) : 0;
-    this.clutchTemp += this.slipPower * dt * 0.00075;
+    this.clutchTemp += this.slipPower * dt * 0.00028;
     this.clutchTemp -= (this.clutchTemp - 26) * dt * 0.020;
     this.clutchTemp = clamp(this.clutchTemp, 20, 520);
 

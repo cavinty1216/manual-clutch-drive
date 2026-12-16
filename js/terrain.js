@@ -78,7 +78,7 @@ export class Terrain {
 
   _key(ix, iz) { return (ix + 4096) * 8192 + (iz + 4096); }
 
-  /* nearest path sample — fills scratch fields, no allocation */
+  /* nearest point on the road centreline — interpolated along the segment */
   nearest(x, z) {
     const c = this.cell;
     const ix = Math.floor(x / c), iz = Math.floor(z / c);
@@ -110,10 +110,29 @@ export class Terrain {
       }
     }
     if (bi < 0) { this._nd = 999; this._ny = 0; this._ni = -1; return; }
-    const s = this.samples[bi];
-    this._nx = s.x; this._nz = s.z; this._ny = s.y;
-    this._nd = Math.sqrt(best);
-    this._ni = bi;
+
+    // project onto the two segments touching the nearest sample for a smooth height
+    const n = this.samples.length;
+    let bd2 = Infinity, by = this.samples[bi].y, bseg = bi;
+    for (let k = 0; k < 2; k++) {
+      let i = bi - 1 + k;
+      let j = i + 1;
+      if (this.closed) {
+        i = (i + n) % n; j = (j + n) % n;
+      } else if (i < 0 || j >= n) continue;
+      const a = this.samples[i], b = this.samples[j];
+      const dx = b.x - a.x, dz = b.z - a.z;
+      const len2 = dx * dx + dz * dz || 1e-6;
+      let t = ((x - a.x) * dx + (z - a.z) * dz) / len2;
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const px = a.x + dx * t, pz = a.z + dz * t;
+      const d2 = (x - px) * (x - px) + (z - pz) * (z - pz);
+      if (d2 < bd2) { bd2 = d2; by = a.y + (b.y - a.y) * t; bseg = i; }
+    }
+    this._nx = this.samples[bi].x; this._nz = this.samples[bi].z;
+    this._ny = by;
+    this._nd = Math.sqrt(bd2);
+    this._ni = bseg;
   }
 
   heightAt(x, z) {
