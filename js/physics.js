@@ -24,7 +24,7 @@ export const P = {
   maxRpm: 7600,
   redline: 6550,
   stallRpm: 420,
-  clutchCap: 238,
+  clutchCap: 252,
   biteStart: 0.62,   // pedal position where the clutch starts to bite
   biteEnd: 0.30,     // pedal position of full clamp
   brakeForce: 12500,
@@ -218,7 +218,7 @@ export class Vehicle {
     // ---------- clutch engagement & capacity ----------
     const e = clamp((P.biteStart - this.pedal) / (P.biteStart - P.biteEnd), 0, 1);
     this.engagement = e * e * (3 - 2 * e);              // smoothstep feel
-    const capacity = P.clutchCap * Math.pow(this.engagement, 1.2) * this.glaze;
+    const capacity = P.clutchCap * Math.pow(this.engagement, 1.15) * this.glaze;
 
     // ---------- engine ----------
     let Te = 0;

@@ -2,13 +2,13 @@
    MANUAL CLUTCH DRIVE — main
    ===================================================================== */
 import * as THREE from 'three';
-import { World } from './world.js?v=7';
-import { Vehicle, GEAR_NAMES } from './physics.js?v=7';
-import { getCourse, COURSES } from './courses.js?v=7';
-import { Input } from './input.js?v=7';
-import { CarAudio } from './audio.js?v=7';
-import { Hud } from './hud.js?v=7';
-import { t, setLang, getLang, renderDom, toggleLang, onLangChange } from './i18n.js?v=7';
+import { World } from './world.js?v=8';
+import { Vehicle, GEAR_NAMES } from './physics.js?v=8';
+import { getCourse, COURSES } from './courses.js?v=8';
+import { Input } from './input.js?v=8';
+import { CarAudio } from './audio.js?v=8';
+import { Hud } from './hud.js?v=8';
+import { t, setLang, getLang, renderDom, toggleLang, onLangChange } from './i18n.js?v=8';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -316,12 +316,13 @@ function makeMasterDirector(course) {
         }
       } else if (s === 2) {
         if (this.zStart === 0) this.zStart = v.z;
-        const progress = clamp((v.z - this.zStart) / (46 - this.zStart), 0, 1);
+        const crest = 60;
+        const progress = clamp((v.z - this.zStart) / (crest - this.zStart), 0, 1);
         hud.objProgress.style.width = `${Math.round(progress * 100)}%`;
         if (v.z < this.zStart - 2.5) {
           hud.message(t('rollback'), 'warn', 1.0);
         }
-        if (v.z > 46) this.advance(t('stageClear'));
+        if (v.z > crest) this.advance(t('stageClear'));
       } else if (s === 3) {
         const g = course.gates[this.gateIdx];
         if (g && dist2(v.x, v.z, g.x, g.z) < 8.5) {
